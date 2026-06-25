@@ -1243,6 +1243,13 @@ TOOL_ACTION SCH_ACTIONS::assignFootprints( TOOL_ACTION_ARGS()
         .Tooltip( _( "Run footprint assignment tool" ) )
         .Icon( BITMAPS::icon_cvpcb_24 ) );
 
+TOOL_ACTION SCH_ACTIONS::reverseSyncFromPcb( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.reverseSyncFromPcb" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update Schematic from PCB (Reverse Sync)..." ) )
+        .Tooltip( _( "Create or update schematic symbols and connectivity from the current PCB" ) )
+        .Icon( BITMAPS::update_sch_from_pcb ) );
+
 TOOL_ACTION SCH_ACTIONS::importFPAssignments( TOOL_ACTION_ARGS()
         .Name( "eeschema.EditorControl.importFPAssignments" )
         .Scope( AS_GLOBAL )

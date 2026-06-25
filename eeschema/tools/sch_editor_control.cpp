@@ -35,6 +35,9 @@
 #include <dialogs/dialog_symbol_remap.h>
 #include <dialogs/dialog_assign_netclass.h>
 #include <dialogs/dialog_update_from_pcb.h>
+#include <dialogs/dialog_reverse_sync.h>
+#include <dialogs/dialog_symbol_candidate_selector.h>
+#include <sch_reverse_sync/reverse_sync_engine.h>
 #include <dialogs/hotkey_cycle_popup.h>
 #include <dialogs/dialog_increment_annotations_base.h>
 #include <dialogs/dialog_create_net_chain.h>
@@ -3454,6 +3457,60 @@ int SCH_EDITOR_CONTROL::UpdateFromPCB( const TOOL_EVENT& aEvent )
 }
 
 
+int SCH_EDITOR_CONTROL::ReverseSyncFromPCB( const TOOL_EVENT& aEvent )
+{
+    // Reverse Sync: create or update schematic symbols and connectivity from the PCB.
+    REVERSE_SYNC_OPTIONS options;
+
+    DIALOG_REVERSE_SYNC optDlg( m_frame, options );
+
+    if( optDlg.ShowModal() != wxID_OK )
+        return 0;
+
+    REVERSE_SYNC_ENGINE engine( m_frame, options );
+
+    // Drive the candidate dialog from the engine when an ambiguous footprint is hit.
+    SCH_EDIT_FRAME* frame = m_frame;
+
+    engine.SetCandidatePrompt(
+            [frame]( const PCB_FOOTPRINT_IDENTITY& aIdentity,
+                     const std::vector<SYMBOL_CANDIDATE>& aCandidates, LIB_ID& aChosen,
+                     bool& aApplyToAll ) -> bool
+            {
+                DIALOG_SYMBOL_CANDIDATE_SELECTOR dlg( frame, aIdentity, aCandidates );
+
+                if( dlg.ShowModal() != wxID_OK )
+                    return false;
+
+                aChosen     = dlg.GetChosenLibId();
+                aApplyToAll = dlg.ApplyToAll();
+                return aChosen.IsValid();
+            } );
+
+    if( !engine.LoadFromPCB() )
+    {
+        wxString msg = _( "Could not read the PCB." );
+
+        if( !engine.GetResult().errors.empty() )
+            msg = engine.GetResult().errors.front();
+
+        DisplayErrorMessage( m_frame, msg );
+        return 0;
+    }
+
+    engine.Run();
+
+    if( options.createReport )
+    {
+        DIALOG_REVERSE_SYNC_REPORT reportDlg( m_frame, engine.BuildTextReport(),
+                                              engine.BuildHtmlReport() );
+        reportDlg.ShowModal();
+    }
+
+    return 0;
+}
+
+
 int SCH_EDITOR_CONTROL::ExportNetlist( const TOOL_EVENT& aEvent )
 {
     int result = NET_PLUGIN_CHANGE;
@@ -3993,6 +4050,7 @@ void SCH_EDITOR_CONTROL::setTransitions()
     Go( &SCH_EDITOR_CONTROL::ShowPcbNew,              SCH_ACTIONS::showPcbNew.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::UpdatePCB,               ACTIONS::updatePcbFromSchematic.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::UpdateFromPCB,           ACTIONS::updateSchematicFromPcb.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ReverseSyncFromPCB,      SCH_ACTIONS::reverseSyncFromPcb.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ExportNetlist,           SCH_ACTIONS::exportNetlist.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::GenerateBOM,             SCH_ACTIONS::generateBOM.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::GenerateBOMLegacy,       SCH_ACTIONS::generateBOMLegacy.MakeEvent() );

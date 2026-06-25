@@ -334,6 +334,7 @@ void SCH_EDIT_FRAME::doReCreateMenuBar()
 
     toolsMenu->AppendSeparator();
     toolsMenu->Add( ACTIONS::updateSchematicFromPcb )->Enable( !Kiface().IsSingle() );
+    toolsMenu->Add( SCH_ACTIONS::reverseSyncFromPcb )->Enable( !Kiface().IsSingle() );
 
     toolsMenu->AppendSeparator();
     toolsMenu->Add( SCH_ACTIONS::createNetChain );
