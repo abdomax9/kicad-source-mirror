@@ -164,6 +164,7 @@ public:
     static TOOL_ACTION changeSymbol;
     static TOOL_ACTION updateSymbol;
     static TOOL_ACTION assignFootprints;
+    static TOOL_ACTION reverseSyncFromPcb;   ///< Reverse sync: create/update schematic from PCB
     static TOOL_ACTION assignNetclass;
     static TOOL_ACTION findNetInInspector;
     static TOOL_ACTION schematicSetup;

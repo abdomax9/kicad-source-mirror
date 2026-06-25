@@ -184,6 +184,8 @@ set( EESCHEMA_DLGS
     dialogs/dialog_text_properties_base.cpp
     dialogs/dialog_update_from_pcb.cpp
     dialogs/dialog_update_from_pcb_base.cpp
+    dialogs/dialog_reverse_sync.cpp
+    dialogs/dialog_symbol_candidate_selector.cpp
     dialogs/dialog_update_symbol_fields.cpp
     dialogs/dialog_update_symbol_fields_base.cpp
     dialogs/dialog_wire_bus_properties.cpp
@@ -492,6 +494,10 @@ set( EESCHEMA_SRCS
     netlist_exporters/netlist_exporter_spice_model.cpp
     netlist_exporters/netlist_exporter_xml.cpp
     netlist_exporters/netlist_generator.cpp
+
+    sch_reverse_sync/pcb_sch_matcher.cpp
+    sch_reverse_sync/symbol_resolver.cpp
+    sch_reverse_sync/reverse_sync_engine.cpp
 
     tools/assign_footprints.cpp
     tools/backannotate.cpp
